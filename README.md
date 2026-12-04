@@ -21,3 +21,6 @@ Token tidak pernah ditulis di kode website.
 python3 -m http.server 8777
 ```
 lalu buka http://localhost:8777. Lompat ke bab tertentu: `#bab0` … `#bab10`.
+
+## Game mancing (`mancing/index.html`)
+Halaman terpisah, satu file. Simpanan pemain ada di localStorage (`joy_mancing`, cadangan `joy_mancing_bak`). Kalau selimut 24 kotak selesai, `joy_blanket` membuat kasur di Kamar Kos memakai selimut itu. Isi ikan, harga, dan peluang ada di bagian atas script. `?tes&jam=20` buat mencoba jam tertentu.
