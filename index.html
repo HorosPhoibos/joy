@@ -433,6 +433,7 @@ footer .lmute{color:#fff;opacity:.85}
   <div class="pane" id="p-menu">
     <div class="kicker">☰ menu</div><h3>Mau ke mana?</h3>
     <div class="menu">
+      <a class="act wide" href="mancing/"><span>🎣</span>mancing di Danau Toba</a>
       <button class="act" data-sheet="foto"><span>📸</span>photobooth</button>
       <button class="act" data-sheet="amplop"><span>💌</span>buka kalau…</button>
       <button class="act" data-sheet="bulan"><span>🌙</span>titip ke bulan</button>
@@ -441,7 +442,6 @@ footer .lmute{color:#fff;opacity:.85}
       <button class="act" data-sheet="quiz"><span>🦴</span>kuis fisio</button>
       <button class="act" data-sheet="chat"><span>💬</span>ngobrol</button>
       <button class="act" id="menuObby"><span>🎮</span>main obby</button>
-      <a class="act wide" href="mancing/"><span>🎣</span>mancing di Danau Toba</a>
       <button class="act wide" data-sheet="surat"><span>🍓</span>surat untuk Joy</button>
     </div>
   </div>
@@ -2521,8 +2521,12 @@ function enter(withSound, mode) {
 $('#playRajut').onclick = () => enter(true, 'rajut'); $('#playBlok').onclick = () => enter(true, 'blok'); $('#playMute').onclick = () => enter(false);
 if (store.get('lite', false)) { goLite(false); ready = true; } else init3D().finally(() => { ready = true; });
 setTimeout(() => { ready = true; }, 6000);
+// balik dari game mancing: langsung masuk, tanpa pilih dunia lagi
+if (new URLSearchParams(location.search).get('dari') === 'mancing') {
+  const w = setInterval(() => { if (!ready) return; clearInterval(w); enter(false); history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => toast('Pencet ♪ di atas buat nyalain musiknya lagi'), 1200); }, 100);
+}
 // lompat ke bab tertentu lewat alamat, mis. …/#bab5
-{ const m = location.hash.match(/^#bab(\d)$/); if (m && secs[+m[1]]) setTimeout(() => scrollTo(0, secs[+m[1]].offsetTop + innerHeight * .2), 50); }
+{ const m = location.hash.match(/^#bab(\d+)$/); if (m && secs[+m[1]]) setTimeout(() => scrollTo(0, secs[+m[1]].offsetTop + innerHeight * .2), 50); }
 </script>
 </body>
 </html>
