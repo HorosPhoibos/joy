@@ -26,7 +26,7 @@ lalu buka http://localhost:8777. Lompat ke bab tertentu: `#bab0` … `#bab10`.
 Halaman terpisah, satu file. Simpanan pemain ada di localStorage (`joy_mancing`, cadangan `joy_mancing_bak`). Kalau selimut 24 kotak selesai, `joy_blanket` membuat kasur di Kamar Kos memakai selimut itu. Isi ikan, harga, dan peluang ada di bagian atas script. `?tes&jam=20` buat mencoba jam tertentu.
 
 
-## Pulau Rajut (`/pulau/`)
+## Pulau Joy (`/pulau/`)
 
 Pulau besar terpisah biar halaman utama tetap ringan. Joy kecil jalan-jalan bareng si Penyemangat (polo navy), atau keliling sendiri lewat tombol berdua/sendiri; si Penyemangat nunggu di bangku bawah Pohon Raksasa.
 
