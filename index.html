@@ -587,7 +587,8 @@ footer .lmute{color:#fff;opacity:.85}
 /* ======== PENGATURAN ======== */
 const NST = 14, LAST = NST - 1;
 const WORKER_URL = 'https://kotak-pos-lentera.horosphoibos.workers.dev';        // isi setelah Cloudflare Worker dipasang, mis. 'https://kotak-joy.namamu.workers.dev'
-const BIRTHDAY = null;        // ulang tahun Joy, format 'MM-DD', mis. '04-17'
+const BIRTHDAY = '12-24';     // ulang tahun Joy: 24 Desember 2005
+const BORN = 2005;
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -619,7 +620,7 @@ else if (H < 15) greet = 'Selamat siang, Joy. Jangan lupa minum.';
 else if (H < 18) greet = 'Selamat sore, Joy. Hari ini berat nggak?';
 else greet = 'Selamat malam, Joy. Kamu udah berjuang seharian 🌙';
 $('#greet').textContent = greet;
-if (isBday) { $('#banner').textContent = '🎂 Selamat ulang tahun, Joy!'; $('#banner').classList.add('on'); setTimeout(() => rain(['🎂', '🍓', '🎉', '💗'], 40), 600); }
+if (isBday) { $('#banner').textContent = '🎂 Selamat ulang tahun ke-' + (now.getFullYear() - BORN) + ', Joy!'; $('#banner').classList.add('on'); setTimeout(() => rain(['🎂', '🍓', '🎉', '💗'], 40), 600); }
 else if (isXmas) { $('#banner').textContent = '🎄 Selamat Natal, Joy!'; $('#banner').classList.add('on'); }
 else if (isDec) { $('#banner').textContent = '🎄 Desember! bulan Natal'; $('#banner').classList.add('on'); }
 

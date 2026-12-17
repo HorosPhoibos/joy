@@ -211,7 +211,7 @@ const LINES = {
 
 /* ======== simpanan ======== */
 const KEY = 'joy_pulau';
-const S = (() => { for (const k of [KEY, KEY + '_bak']) { try { const d = JSON.parse(localStorage.getItem(k)); if (d && d.v === 1) return { v: 1, mem: d.mem && typeof d.mem === 'object' ? d.mem : {}, wishes: Array.isArray(d.wishes) ? d.wishes.filter(w => typeof w === 'string').slice(0, 40) : [], seen: Array.isArray(d.seen) ? d.seen : [], solo: d.solo === true, eggs: Array.isArray(d.eggs) ? d.eggs.filter(e => typeof e === 'string') : [] }; } catch (e) {} } return { v: 1, mem: {}, wishes: [], seen: [], solo: false, eggs: [] }; })();
+const S = (() => { for (const k of [KEY, KEY + '_bak']) { try { const d = JSON.parse(localStorage.getItem(k)); if (d && d.v === 1) return { v: 1, mem: d.mem && typeof d.mem === 'object' ? d.mem : {}, wishes: Array.isArray(d.wishes) ? d.wishes.filter(w => typeof w === 'string').slice(0, 40) : [], seen: Array.isArray(d.seen) ? d.seen : [], solo: true, eggs: Array.isArray(d.eggs) ? d.eggs.filter(e => typeof e === 'string') : [] }; } catch (e) {} } return { v: 1, mem: {}, wishes: [], seen: [], solo: true, eggs: [] }; })();
 function save() { try { const o = localStorage.getItem(KEY); if (o) localStorage.setItem(KEY + '_bak', o); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 /* ======== UI ======== */
@@ -510,7 +510,7 @@ async function init3D() {
   const toonOf = m => { const c = m.userData?.flat; return c === undefined ? m : tc[c] || (tc[c] = LOW ? new THREE.MeshLambertMaterial({ color: c }) : new THREE.MeshToonMaterial({ color: c, gradientMap: grad })); };
   let blok = false; try { blok = JSON.parse(localStorage.getItem('joy_style')) === 'blok'; } catch (e) {}
   let wear = 'stripe'; try { const w = JSON.parse(localStorage.getItem('joy_wear')); if (w && OUT[w]) wear = w; } catch (e) {} setOutfit(wear);
-  const SKIN2 = 0xe3ae86;
+  const SKIN2 = 0xfadfcb;
 
   /* ---------- daratan ---------- */
   const N = LOW ? 90 : 140, tGeo = new THREE.PlaneGeometry(150, 150, N, N); tGeo.rotateX(-Math.PI / 2); const tp = tGeo.attributes.position, col = new Float32Array(tp.count * 3), cc = new THREE.Color();
@@ -550,7 +550,7 @@ async function init3D() {
 
   /* ---------- tempat-tempat ---------- */
   OBST.push([0, 14, 3.9], [4.2, 17.4, .35], [-20, 2, 2.3], [-13, 8.5, 1.4], [-38, -26, 2], [-28.5, -20.6, .5], [3, 44, 1.2], [10, 46, .35], [31, -28, 3], [37, 12, 1.6], [-21.5, 23, .5], [-48, -8, 2.9], [-9, -24, 2.9]);
-  [[-6, -5], [6, -5], [-6, 5], [6, 5]].forEach(([x, z]) => OBST.push([x, z + 14, .35])); [[-11, 6], [11, 6], [-9, 22], [10, 23]].forEach(([x, z]) => OBST.push([x, z, 2.6])); [[-8, 41], [9, 40.5], [-3, 49]].forEach(([x, z]) => OBST.push([x, z, .45]));
+  [[-6, -5], [6, -5], [-6, 5], [6, 5]].forEach(([x, z]) => OBST.push([x, z + 14, .35])); [[-6, -9], [11, 6], [-9, 22], [10, 23]].forEach(([x, z]) => OBST.push([x, z, 2.6])); [[-8, 41], [9, 40.5], [-3, 49]].forEach(([x, z]) => OBST.push([x, z, .45]));
   const anim = [];
   const tapPlace = (o, id) => o.traverse(m => { if (m.isMesh) m.userData.place = id; });
   // alun-alun
@@ -561,7 +561,7 @@ async function init3D() {
     for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28; B(.5, .7, .06, [0xe8475f, 0xffd44d, 0x6fa8dc, 0xffffff][k % 4], 'felt', Math.cos(a) * 6.2, 3.2 - (k % 2) * .25, Math.sin(a) * 6.2, g, .05).rotation.y = -a; }
     const sign = new THREE.Group(); sign.position.set(4.2, 0, 3.4); g.add(sign); world.userData.sign = sign; Cy(.16, .18, 4, 0x8a5f45, 'knit', 0, 2, 0, sign); [['🏖️ pantai', -.4], ['🌳 pohon', .8], ['🎈 balon', 2.1]].forEach(([t, r], k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, .55), new THREE.MeshBasicMaterial({ map: labelTex(t, 200, 56, '700 30px Fredoka, system-ui', '#33222e', '#fff4ea'), side: THREE.DoubleSide })); m.position.set(.9, 3.4 - k * .7, 0); m.rotation.y = r; sign.add(m); });
     // rumah-rumah kecil di sekitar alun-alun
-    [[-11, 6, .4], [11, 6, -.4], [-9, 22, 2.6], [10, 23, -2.6]].forEach(([x, z, ry], k) => { const h = at(world, x, z); h.rotation.y = ry; B(4, 3, 3.4, [0xf6e7d4, 0xfff1e0, 0xf3d9d0, 0xe7efe0][k], 'felt', 0, 1.5, 0, h, .35); [-1, 1].forEach(s => { const r = B(2.5, .3, 4, [0xe8475f, 0x6fa8dc, 0x8a5f45, 0xf2b632][k], 'ridge', s * 1.05, 3.45, 0, h, .1); r.rotation.z = -s * .55; }); B(.9, 1.6, .15, 0x8a5f45, 'knit', -.7, .8, 1.72, h, .1); const wnd = B(.9, .8, .12, 0xfff2c4, 'felt', .9, 1.8, 1.73, h, .1); wnd.userData.win = 1; (world.userData.houses ||= []).push(h); }); }
+    [[-6, -9, .4], [11, 6, -.4], [-9, 22, 2.6], [10, 23, -2.6]].forEach(([x, z, ry], k) => { const h = at(world, x, z); h.rotation.y = ry; B(4, 3, 3.4, [0xf6e7d4, 0xfff1e0, 0xf3d9d0, 0xe7efe0][k], 'felt', 0, 1.5, 0, h, .35); [-1, 1].forEach(s => { const r = B(2.5, .3, 4, [0xe8475f, 0x6fa8dc, 0x8a5f45, 0xf2b632][k], 'ridge', s * 1.05, 3.45, 0, h, .1); r.rotation.z = -s * .55; }); B(.9, 1.6, .15, 0x8a5f45, 'knit', -.7, .8, 1.72, h, .1); const wnd = B(.9, .8, .12, 0xfff2c4, 'felt', .9, 1.8, 1.73, h, .1); wnd.userData.win = 1; (world.userData.houses ||= []).push(h); }); }
   // pohon raksasa, ayunan, bangku, pita
   let swing, ribbonG;
   { const g = at(world, -20, 2); Cy(1.3, 2, 8, 0x8a5f45, 'knit', 0, 4, 0, g); [[5.4, 7.3, .4, -.9], [-3, 7.6, -.6, .8], [.4, 8, 3, -.3]].forEach(([x, y, z]) => tube([[0, 6, 0], [x * .5, y - .4, z * .5], [x, y, z]], .45, yarn(0x8a5f45, 'knit', [1, 3]), g, 10));
@@ -661,7 +661,7 @@ async function init3D() {
   const frog = makeFrog(world, .6); frog.position.set(12, .36, -10.5); frog.rotation.y = 1.2;
   const duck = new THREE.Group(); world.add(duck); Sp(.55, 0xffe066, 'crochet', 0, .35, 0, duck, 1.2, .8, .9); Sp(.36, 0xffe066, 'crochet', .5, .85, 0, duck); Sp(.16, 0xff9f43, 'felt', .82, .8, 0, duck, 1.2, .5, .8); [-1, 1].forEach(z2 => Sp(.05, 0x231c27, 'felt', .7, .95, z2 * .18, duck));
   anim.push(t => { const a = t * .18; duck.position.set(LAKE.x + Math.cos(a) * 6.3, .3 + Math.sin(t * 2) * .03, LAKE.z - 1 + Math.sin(a) * 5.6); if (!duck.userData.tw) duck.rotation.y = -a - Math.PI / 2 + Math.PI; });
-  const cat = at(world, -11, 6, 3.55); cat.rotation.y = .4; Sp(.45, 0xf2a65a, 'crochet', 0, .3, 0, cat, 1.4, .7, .9); Sp(.33, 0xf2a65a, 'crochet', .55, .45, 0, cat); [-1, 1].forEach(z2 => add(new THREE.ConeGeometry(.12, .25, 4), yarn(0xf2a65a, 'felt'), .55, .78, z2 * .16, cat)); tube([[-.55, .3, 0], [-.85, .5, .2], [-.8, .8, .3]], .07, yarn(0xf2a65a, 'crochet'), cat, 8);
+  const cat = at(world, -6, -9, 3.55); cat.rotation.y = .4; Sp(.45, 0xf2a65a, 'crochet', 0, .3, 0, cat, 1.4, .7, .9); Sp(.33, 0xf2a65a, 'crochet', .55, .45, 0, cat); [-1, 1].forEach(z2 => add(new THREE.ConeGeometry(.12, .25, 4), yarn(0xf2a65a, 'felt'), .55, .78, z2 * .16, cat)); tube([[-.55, .3, 0], [-.85, .5, .2], [-.8, .8, .3]], .07, yarn(0xf2a65a, 'crochet'), cat, 8);
   const snail = at(world, -26, -16.5); Sp(.25, 0xd9c7a1, 'felt', .25, .15, 0, snail, 1.6, .5, .7); Sp(.32, 0xc98f5f, 'knit', 0, .4, 0, snail, 1, 1, .7); Sp(.08, 0xd9c7a1, 'felt', .55, .45, 0, snail);
   const shroom = at(world, -36, 7); [[0, 0, 1], [.6, .3, .7], [-.4, .5, .6]].forEach(([x, z2, s2]) => { Cy(.12 * s2, .16 * s2, .7 * s2, 0xfff4ea, 'knit', x, .35 * s2, z2, shroom); const c2 = add(new THREE.SphereGeometry(.45 * s2, 14, 8, 0, 6.3, 0, Math.PI / 2), pattern((q, r) => (q + r * 3) % 5 ? '#e8475f' : '#ffffff'), x, .65 * s2, z2, shroom); c2.scale.y = .8; });
   const bottle = at(world, 14, 48.5, .15); const bt = Cy(.18, .18, .7, 0x9fe3d0, 'felt', 0, 0, 0, bottle); bt.rotation.z = Math.PI / 2; Cy(.08, .08, .15, 0xc98f5f, 'knit', .42, 0, 0, bottle).rotation.z = Math.PI / 2;
@@ -768,16 +768,17 @@ async function init3D() {
 
   /* ---------- kamera & langit ---------- */
   let W = 0, Hh = 0; const size = () => { W = innerWidth; Hh = innerHeight; renderer.setSize(W, Hh, false); cam.aspect = W / Hh; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
-  let yaw = 0, dist = 1, actCam = null; const cp = new THREE.Vector3(0, 40, 80), cl = new THREE.Vector3(), tpv = new THREE.Vector3(), tlv = new THREE.Vector3();
+  let yaw = 0, dist = 1.3, zoomA = 1.45, actCam = null; const zClamp = v => Math.min(2.3, Math.max(.55, v)); const pts = new Map(); let pinch0 = 0, pinchD0 = 1;
+  canvas.addEventListener('wheel', e => { if (!started) return; e.preventDefault(); const k = Math.exp(e.deltaY * .0012); if (cur) zoomA = Math.min(2.6, Math.max(.7, zoomA * k)); else dist = zClamp(dist * k); }, { passive: false }); const cp = new THREE.Vector3(0, 40, 80), cl = new THREE.Vector3(), tpv = new THREE.Vector3(), tlv = new THREE.Vector3();
   const DAY = ['#8fd3ec', '#e6f7f2'], DUSK = ['#f28a6e', '#ffd9b0'], NIGHT = ['#0f1842', '#33507f'], cA = new THREE.Color(), cB = new THREE.Color(), sD = new THREE.Color(0xfff1e0), sN = new THREE.Color(0xb4c4ff), wD = new THREE.Color(0x58b7cf), wN = new THREE.Color(0x24467e), wK = new THREE.Color(0xd98a7c);
   let ovN = null, ovK = null, sky = '';
   function tone3(dt) { const h = hour(); let n = h >= 19 || h < 5 ? 1 : h >= 17.5 ? (h - 17.5) / 1.5 : h < 6 ? 6 - h : 0, k = clamp(1 - Math.abs(h - 17.9) / 1.3) + clamp(1 - Math.abs(h - 5.9) / .9); if (ovN !== null) n = ovN; if (ovK !== null) k = ovK;
     night += (n - night) * Math.min(1, dt * 1.5); const kk = k; const mix = i => cA.set(DAY[i]).lerp(cB.set(DUSK[i]), kk * .9).lerp(cB.set(NIGHT[i]), night).getHexString(); const a = mix(0), b = mix(1), key = a + b; if (key !== sky) { sky = key; $('#sky').style.background = `linear-gradient(#${a},#${b} 60%)`; }
     scene.fog.color.set('#' + b); hemi.intensity = 1.35 - night * .55; sun.intensity = 2.2 - night * 1.4; sun.color.copy(sD).lerp(sN, night); sMat.color.copy(wD).lerp(wK, kk * .35).lerp(wN, night); starM.opacity = night; clouds.forEach(c => c.visible = night < .7); }
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), hv = new THREE.Vector3();
-  let down = null; canvas.addEventListener('pointerdown', e => { if (!started) return; down = { x: e.clientX, y: e.clientY, yaw, moved: false }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
-  canvas.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 8) down.moved = true; if (down.moved) yaw = down.yaw - dx * .008; });
-  canvas.addEventListener('pointerup', e => { if (!down) return; const d = down; down = null; if (d.moved || cur || sheetOn) return; v2.set(e.clientX / W * 2 - 1, -(e.clientY / Hh) * 2 + 1); ray.setFromCamera(v2, cam);
+  let down = null; canvas.addEventListener('pointerdown', e => { if (!started) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pinchD0 = cur ? zoomA : dist; down = null; return; } down = { x: e.clientX, y: e.clientY, yaw, moved: false }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+  canvas.addEventListener('pointermove', e => { if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2 && pinch0 > 0) { const [a, b] = [...pts.values()], k = pinch0 / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); if (cur) zoomA = Math.min(2.6, Math.max(.7, pinchD0 * k)); else dist = zClamp(pinchD0 * k); return; } if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 8) down.moved = true; if (down.moved) yaw = down.yaw - dx * .008; });
+  const ptEnd = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; }; canvas.addEventListener('pointercancel', ptEnd); canvas.addEventListener('pointerup', e => { ptEnd(e); if (!down) return; const d = down; down = null; if (d.moved || cur || sheetOn) return; v2.set(e.clientX / W * 2 - 1, -(e.clientY / Hh) * 2 + 1); ray.setFromCamera(v2, cam);
     const tg = ray.intersectObjects(tagMeshes, false)[0]; if (tg) { let o = tg.object; while (o.parent && o !== ab.root && o !== joy) o = o.parent; if (o === ab.root) { if (tickle('A')) return; if (S.solo) { if (Math.hypot(joyP.x - abP.x, joyP.z - abP.z) < 9) { say('A', 'Udah puas kelilingnya? Yuk, jalan bareng lagi.', 2.4); setTimeout(() => setSolo(false), 1500); } else say('A', 'Aku di sini kok. Samperin aja kalau udah puas jalan-jalan.'); } else say('A', pick(CHEER)); } else if (!tickle('J')) say('J', pick(['hehe 🍓', 'ayo jalan bang!', 'aku kuat kok 💪', 'bang, foto yuk'])); fx('ding'); return; }
     const eg = pickEgg(ray.ray); if (eg) { hitEgg(eg.id, eg); return; }
     const hit = ray.intersectObject(land, false)[0]; if (!hit) { hitEgg('langit'); return; } if (H(hit.point.x, hit.point.z) <= .42 && Math.hypot(hit.point.x - joyP.x, hit.point.z - joyP.z) < 45) { hitEgg('laut', { at: hit.point }); return; } const { x, z } = hit.point; if (!walkable(x, z)) { toast(H(x, z) <= .42 ? 'Airnya dalem, nggak bisa jalan ke situ 🌊' : 'Terlalu curam, cari jalan lain ⛰️'); return; } const w = walkTo(x, z); if (!w) { toast('Belum ada jalan ke situ. Coba titik lain 🌿'); return; } marker.position.set(w[0], H(w[0], w[1]) + .08, w[1]); marker.userData.l = 1; });
@@ -852,7 +853,7 @@ async function init3D() {
       else if (id === 'petik') { const P2 = fruits.userData.P, k = Math.min(P2.length - 1, Math.floor(t / 1.6)), [fx2, fz2] = P2[k]; const gx = -30 + fx2, gz = 24 + fz2 + 1.1; const ddx = gx - joyP.x, ddz = gz - joyP.z, dd = Math.hypot(ddx, ddz); if (dd > .05) { const st = Math.min(dd, 3.2 * dt); joyP.x += ddx / dd * st; joyP.z += ddz / dd * st; } const walking = dd > .25; put(jr, joyP.x, joyP.z, null, walking ? Math.atan2(ddx, ddz) : Math.PI); if (walking) poseWalk(jr, T * 10, .55); else { jr.body.rotation.x = .3 + Math.sin(t * 4) * .08; jr.armL.rotation.x = jr.armR.rotation.x = -1; } A.ax = lerp(A.ax ?? joyP.x + 1.7, joyP.x + 1.7, Math.min(1, dt * 3)); put(ab, A.ax, joyP.z + .1, null, walking ? Math.atan2(ddx, ddz) : Math.PI - .7); if (walking) poseWalk(ab, T * 10, .45); else ab.armR.rotation.x = -.6; if (A.n < k) { A.n = k; dm.position.set(0, -50, 0); dm.scale.setScalar(.01); dm.updateMatrix(); fruits.setMatrixAt(k - 1, dm.matrix); fruits.instanceMatrix.needsUpdate = true; fx('ding'); } cx = joyP.x + .8; cz = joyP.z - .6; cy = py + 1.2; camD = 14; camH = 6; ay = Math.PI - .65; if (k >= 12 && !A.full) { A.full = 1; toast('Keranjangnya penuh 🍓'); } }
       else if (id === 'senja') { put(jr, p.x + 3, p.z + 1, null, -Math.PI / 2); put(ab, p.x + 3, p.z + 2.6, null, -Math.PI / 2); poseSit(jr); poseSit(ab); jr.head.rotation.z = .2; cx = p.x + 2.5; cz = p.z + 1.8; cy = py + 2.2; camD = 11; camH = 2.5; ay = Math.PI / 2 - .45; }
       const yw = ay + (yaw - (A.y0 ?? yaw)); ab.root.visible = !alone; if (alone && (id === 'tos' || id === 'foto' || id === 'adat')) { put(jr, A.ox, A.oz, null, 0); jr.armR.rotation.z = 2.5; }
-      tpv.set(cx + Math.sin(yw) * camD, cy + camH, cz + Math.cos(yw) * camD); tlv.set(cx, cy, cz);
+      tpv.set(cx + Math.sin(yw) * camD * zoomA, cy + camH * zoomA, cz + Math.cos(yw) * camD * zoomA); tlv.set(cx, cy, cz);
       joyP.tx = joyP.x = jr.root.position.x; joyP.tz = joyP.z = jr.root.position.z; abP.x = ab.root.position.x; abP.z = ab.root.position.z;
     }
     jr.head.rotation.x = 0; if (!A || (A.id !== 'tos' && A.id !== 'dansa' && A.id !== 'foto' && A.id !== 'adat')) setFace(Math.sin(T * .9) > .985 ? 'blink' : 'normal');
@@ -887,7 +888,8 @@ async function init3D() {
 }
 
 /* ======== mulai ======== */
-function start(snd) { started = true; $('#intro').classList.add('out'); setTimeout(() => $('#intro').remove(), 700); if (snd) sound(true); setTimeout(() => { if (S.solo) say('J', 'keliling sendiri dulu ah 🍓', 3.5); else { say('A', 'Selamat datang di pulaumu, Joy. Mau ke mana dulu?', 4.5); setTimeout(() => say('J', 'jalan-jalan bang! 🍓', 3), 2000); } }, 900); if (!S.seen.length) setTimeout(() => toast('Ketuk tanah buat jalan. Geser buat muter kamera.', 4500), 3600); }
+function start(snd) { started = true; $('#intro').classList.add('out'); setTimeout(() => $('#intro').remove(), 700); if (snd) sound(true); setTimeout(() => { if (S.solo) { say('J', 'keliling sendiri dulu ah 🍓', 3.5); setTimeout(() => toast('si Penyemangat nunggu di bangku Pohon Raksasa. Mau jalan berdua? ketuk dia, atau tombol 🚶‍♀️ sendiri', 5500), 4200); } else { say('A', 'Selamat datang di pulaumu, Joy. Mau ke mana dulu?', 4.5); setTimeout(() => say('J', 'jalan-jalan bang! 🍓', 3), 2000); } }, 900); if (!S.seen.length) setTimeout(() => toast('Ketuk tanah buat jalan. Geser buat muter, cubit/scroll buat zoom.', 4500), 9800);
+  { const d0 = new Date(); if (d0.getMonth() === 11 && d0.getDate() === 24) setTimeout(() => { toast('🎂 Selamat ulang tahun ke-' + (d0.getFullYear() - 2005) + ', Joy!', 6000); }, 1500); } }
 $('#start').onclick = () => start(true); $('#startMute').onclick = () => start(false);
 init3D().then(() => { $('#start').disabled = $('#startMute').disabled = false; $('#start').textContent = 'Masuk ke pulau'; })
   .catch(e => { console.error(e); $('#start').replaceWith(Object.assign(document.createElement('a'), { className: 'go', href: '../', textContent: 'Kembali ke dunia Joy' })); $('#startMute').remove(); $('#intro p').textContent = 'Pulaunya nggak bisa dibuka. Butuh internet dan browser yang bisa 3D. Coba muat ulang, atau buka di HP lain.'; });
