@@ -245,7 +245,7 @@ footer .lmute{color:#fff;opacity:.85}
       <div class="cap">
         <div class="kicker">🍓 <span id="visit"></span></div>
         <p class="lead today"><b>Pesan hari ini:</b> <span id="daily"></span></p>
-        <div class="acts"><button class="act" id="affBtn">🍓 kasih semangat</button><button class="act" data-sheet="chat">💬 ngobrol</button><button class="act" data-sheet="lemari">👗 lemari</button></div>
+        <div class="acts"><button class="act" id="affBtn">🍓 kasih semangat</button><button class="act" data-sheet="chat">💬 ngobrol</button><button class="act" data-sheet="lemari">👗 lemari</button><a class="act" href="pulau/">🏝️ ke pulau</a></div>
         <div class="moods" id="moods"><span>hari ini aku lagi…</span><button data-m="capek">😮‍💨</button><button data-m="kangen">🥺</button><button data-m="sedih">😢</button><button data-m="kesel">😤</button><button data-m="senang">😊</button></div>
         <div class="hint">geser ke atas pelan-pelan ↑ ada 13 pulau</div>
       </div>
@@ -433,6 +433,7 @@ footer .lmute{color:#fff;opacity:.85}
   <div class="pane" id="p-menu">
     <div class="kicker">☰ menu</div><h3>Mau ke mana?</h3>
     <div class="menu">
+      <a class="act wide" href="pulau/"><span>🏝️</span>Pulau Rajut: jalan-jalan</a>
       <a class="act wide" href="mancing/"><span>🎣</span>mancing di Danau Toba</a>
       <button class="act" data-sheet="foto"><span>📸</span>photobooth</button>
       <button class="act" data-sheet="amplop"><span>💌</span>buka kalau…</button>
@@ -2522,7 +2523,7 @@ $('#playRajut').onclick = () => enter(true, 'rajut'); $('#playBlok').onclick = (
 if (store.get('lite', false)) { goLite(false); ready = true; } else init3D().finally(() => { ready = true; });
 setTimeout(() => { ready = true; }, 6000);
 // balik dari game mancing: langsung masuk, tanpa pilih dunia lagi
-if (new URLSearchParams(location.search).get('dari') === 'mancing') {
+if (['mancing', 'pulau'].includes(new URLSearchParams(location.search).get('dari'))) {
   const w = setInterval(() => { if (!ready) return; clearInterval(w); enter(false); history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => toast('Pencet ♪ di atas buat nyalain musiknya lagi'), 1200); }, 100);
 }
 // lompat ke bab tertentu lewat alamat, mis. …/#bab5
