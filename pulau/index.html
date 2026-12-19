@@ -311,10 +311,10 @@ function drawMap() {
   if (!mapImg) { mapImg = document.createElement('canvas'); mapImg.width = mapImg.height = N; const q = mapImg.getContext('2d'), im = q.createImageData(N, N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = (i / N - .5) * 2 * ext, z = (j / N - .5) * 2 * ext, h = H(x, z), k = (j * N + i) * 4; let col = h < .1 ? (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 2 || Math.hypot(x, z + 30.5) < 5 ? [95, 179, 216] : [124, 192, 216]) : h < .9 ? [243, 223, 184] : h > 14 ? [250, 250, 255] : h > 6 ? [168, 156, 154] : [143 - h * 6, 205 - h * 5, 138 - h * 4]; im.data.set([...col, 255], k); }
     q.putImageData(im, 0, 0); }
-  g.imageSmoothingEnabled = true; g.drawImage(mapImg, 0, 0, 560, 560); const P = (x, z) => [(x / ext / 2 + .5) * 560, (z / ext / 2 + .5) * 560];
-  g.font = '28px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; PLACES.forEach(p => { const [x, y] = P(p.x, p.z); g.fillStyle = 'rgba(255,250,243,.92)'; g.beginPath(); g.arc(x, y, 22, 0, 6.3); g.fill(); g.fillStyle = '#000'; g.fillText(p.i, x, y + 1); });
+  g.imageSmoothingEnabled = true; g.drawImage(mapImg, 0, 0, 560, 560); const P0 = (x, z) => [(x / ext / 2 + .5) * 560, (z / ext / 2 + .5) * 560], NUDGE = { rumah: [-22, 0], terjun: [22, 0] }, P = (x, z, id) => { const q = P0(x, z), n = NUDGE[id]; return n ? [q[0] + n[0], q[1] + n[1]] : q; };
+  g.font = '28px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; PLACES.forEach(p => { const [x, y] = P(p.x, p.z, p.id); g.fillStyle = 'rgba(255,250,243,.92)'; g.beginPath(); g.arc(x, y, 22, 0, 6.3); g.fill(); g.fillStyle = '#000'; g.fillText(p.i, x, y + 1); });
   const [jx, jy] = P(joyP.x, joyP.z); g.fillStyle = '#e8475f'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(jx, jy, 11, 0, 6.3); g.fill(); g.stroke();
-  c.onclick = e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 560, y = (e.clientY - r.top) / r.height * 560; let best = null, bd = 40; PLACES.forEach(p => { const [px, py] = P(p.x, p.z), d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = p; } }); if (best) travel(best.id); };
+  c.onclick = e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 560, y = (e.clientY - r.top) / r.height * 560; let best = null, bd = 40; PLACES.forEach(p => { const [px, py] = P(p.x, p.z, p.id), d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = p; } }); if (best) travel(best.id); };
   $('#placeL').innerHTML = PLACES.map(p => `<button data-p="${p.id}"><span>${p.i}</span><div>${p.n}<small>${p.d}</small></div></button>`).join(''); $('#placeL').querySelectorAll('button').forEach(b => b.onclick = () => travel(b.dataset.p));
 }
 
@@ -911,7 +911,7 @@ async function init3D() {
     const proj = (r, el, y) => { hv.set(0, y, 0); r.localToWorld(hv); hv.project(cam); const vis = hv.z < 1 && Math.abs(hv.x) < 1.1 && Math.abs(hv.y) < 1.1, hw = el.offsetWidth / 2 + 8; el.style.left = clamp((hv.x + 1) / 2 * W, hw, W - hw) + 'px'; el.style.top = (1 - hv.y) / 2 * Hh + 'px'; return vis; };
     ['J', 'A'].forEach(w => { if (sayT[w] > 0) { sayT[w] -= dt; if (sayT[w] <= 0) $('#say' + w).classList.remove('on'); } });
     const sJ = $('#sayJ'), sA = $('#sayA'), jOn = sJ.classList.contains('on'), aOn = sA.classList.contains('on');
-    if (jOn || aOn) { const at2 = (r, el, y) => { hv.set(0, y, 0); r.localToWorld(hv); hv.project(cam); const w = el.offsetWidth, h = el.offsetHeight; return [clamp((hv.x + 1) / 2 * W, w / 2 + 8, W - w / 2 - 8), clamp((1 - hv.y) / 2 * Hh, 116 + h, Hh - 110), w, h]; };
+    if (jOn || aOn) { const at2 = (r, el, y) => { hv.set(0, y, 0); r.localToWorld(hv); hv.project(cam); const w = el.offsetWidth, h = el.offsetHeight; const yy = (1 - hv.y) / 2 * Hh; return [clamp((hv.x + 1) / 2 * W, w / 2 + 8, W - w / 2 - (yy - h < 190 ? 62 : 8)), clamp((1 - hv.y) / 2 * Hh, 116 + h, Hh - 110), w, h]; };
       const a = at2(joy, sJ, 6.1), b = at2(ab.root, sA, 6.3);
       if (jOn && aOn && Math.abs(a[0] - b[0]) < (a[2] + b[2]) / 2 + 6 && Math.abs(a[1] - b[1]) < Math.max(a[3], b[3]) + 10) { if (a[1] - a[3] - b[3] - 12 >= 116) b[1] = a[1] - a[3] - 12; else a[1] = b[1] + a[3] + 12; }
       sJ.style.left = a[0] + 'px'; sJ.style.top = a[1] + 'px'; sA.style.left = b[0] + 'px'; sA.style.top = b[1] + 'px'; } const tv = proj(ab.root, $('#tagA'), 5.75); $('#tagA').style.display = tv && started && !A && S.solo && sayT.A <= 0 && ab.root.visible ? '' : 'none';
