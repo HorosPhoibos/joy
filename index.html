@@ -954,17 +954,26 @@ function sfx(k) {
   else if (k === 'party') [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => play({ i: 'box', m, v: .1, d: .5 }, t + i * .09, sfxBus));
 }
 function blip(f, v, delay = 0) { if (!actx || !musicOn) return; play({ i: 'box', m: 69 + 12 * Math.log2(f / 440), v, d: .4 }, actx.currentTime + delay, sfxBus); }
-function startSong(k, t) { cur = k; buildSong(SONGS[k], k); loopStart = t; ei = 0; nowPlaying(); }
+// lagu rekaman (dibuat lewat Gemini) per pulau; yang belum ada / gagal dimuat tetap pakai synth. KJ 457 sengaja synth.
+const TRACK_OF = { 0: 's00-hijoy', 1: 's01-siantar', 2: 's02-kota', 3: 's03-napas', 4: 's04-rebahan', 5: 's05-stroberi', 6: 's06-bintang', 7: 's07-bulan', 8: 's08-pulang', 9: 's09-pelangi', 10: 's10-toba', 11: 's11-wisuda', 12: 's12-tangan', 13: 's13-desember', 15: 's15-obby' };
+const trackBad = new Set(); let trackEl = null, trackBus = null, trackOn = false;
+function playTrack(k) {
+  const f = TRACK_OF[k]; if (!f || trackBad.has(k)) { if (trackEl) trackEl.pause(); return false; }
+  if (!trackEl) { trackEl = new Audio(); trackEl.loop = true; trackEl.preload = 'auto'; trackBus = actx.createGain(); actx.createMediaElementSource(trackEl).connect(trackBus); trackBus.connect(actx.destination);
+    trackEl.addEventListener('error', () => { const kk = trackEl.dataset.k | 0; trackBad.add(kk); if (kk === cur && musicOn) { trackOn = false; loopStart = actx.currentTime + .1; ei = 0; } }); }
+  const url = 'audio/' + f + '.mp3'; trackEl.dataset.k = k; if (!trackEl.src.endsWith(url)) { trackEl.src = url; } trackEl.play().catch(() => {}); return true;
+}
+function startSong(k, t) { cur = k; buildSong(SONGS[k], k); loopStart = t; ei = 0; trackOn = playTrack(k); nowPlaying(); }
 function nowPlaying() { const el = $('#np'); el.textContent = '♪ ' + SONGS[cur].name; el.classList.toggle('on', musicOn); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function sched() {
   const now = actx.currentTime;
   const want = SONG_OF[Math.round(clamp(readScroll(), 0, LAST))];
   if (want !== lastWant) { lastWant = want; wantSince = now; }
   if (!switching && want !== cur && now - wantSince > 1) {
-    switching = true; musicBus.gain.cancelScheduledValues(now); musicBus.gain.setValueAtTime(musicBus.gain.value, now); musicBus.gain.linearRampToValueAtTime(.0001, now + .8);
-    setTimeout(() => { const t = actx.currentTime; startSong(want, t + .1); musicBus.gain.cancelScheduledValues(t); musicBus.gain.setValueAtTime(.0001, t); musicBus.gain.linearRampToValueAtTime(1, t + 1.2); switching = false; }, 900);
+    switching = true; [musicBus, trackBus].forEach(g => { if (!g) return; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(.0001, now + .8); });
+    setTimeout(() => { const t = actx.currentTime; startSong(want, t + .1); [musicBus, trackBus].forEach(g => { if (!g) return; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(g === trackBus ? .8 : 1, t + 1.2); }); switching = false; }, 900);
   }
-  if (switching) return;
+  if (switching || trackOn) return;
   const S = SONGS[cur], spb = 60 / S.bpm;
   while (loopStart + S.ev[ei].t * spb < now + .3) {
     const e = S.ev[ei]; play(e, Math.max(now, loopStart + e.t * spb));
@@ -1003,8 +1012,8 @@ function toggleMusic(force) {
   actx.resume();
   const t = actx.currentTime;
   master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
-  if (musicOn) { master.gain.linearRampToValueAtTime(.85, t + .5); musicBus.gain.value = 1; switching = false; lastWant = SONG_OF[Math.round(clamp(readScroll(), 0, LAST))]; startSong(lastWant, t + .15); clearInterval(schedT); schedT = setInterval(sched, 80); }
-  else { master.gain.linearRampToValueAtTime(0, t + .5); setTimeout(() => { if (!musicOn) clearInterval(schedT); }, 600); }
+  if (musicOn) { master.gain.linearRampToValueAtTime(.85, t + .5); musicBus.gain.value = 1; if (trackBus) trackBus.gain.value = .8; switching = false; lastWant = SONG_OF[Math.round(clamp(readScroll(), 0, LAST))]; startSong(lastWant, t + .15); clearInterval(schedT); schedT = setInterval(sched, 80); }
+  else { master.gain.linearRampToValueAtTime(0, t + .5); if (trackEl) trackEl.pause(); trackOn = false; setTimeout(() => { if (!musicOn) clearInterval(schedT); }, 600); }
   $('#musicBtn').classList.toggle('on', musicOn); $('#musicBtn').textContent = musicOn ? '♪ on' : '♪'; nowPlaying();
   store.set('music', musicOn);
 }
