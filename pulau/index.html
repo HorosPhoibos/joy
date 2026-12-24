@@ -403,7 +403,7 @@ async function init3D() {
 
   const pickables = [];
   const berryGeo = (() => { const g = new THREE.SphereGeometry(1, LOW ? 12 : 20, LOW ? 10 : 16), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = y < 0 ? 1 + y * .48 : 1 - y * y * .15; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); p.setY(i, y * 1.12); } g.computeVertexNormals(); return g; })();
-  const berryMat = (() => { const [ac, hc] = base('crochet'); const c = cvs(128, 128, g => { g.fillStyle = '#e8475f'; g.fillRect(0, 0, 128, 128); g.globalCompositeOperation = 'multiply'; g.drawImage(ac, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ffe6a6'; for (let r = 0; r < 8; r++) for (let q = 0; q < 6; q++) { g.beginPath(); g.ellipse(q * 21 + (r % 2) * 10 + 5, r * 16 + 6, 2.2, 3.4, 0, 0, 6.28); g.fill(); } }); return physical({ map: texOf(c, [2, 1]) }, 0xffffff, texOf(hc, [2, 1], false), 2, 0xe8475f); })();
+  const berryMat = (() => { const [ac, hc] = base('crochet'); const c = cvs(128, 128, g => { g.fillStyle = '#e8475f'; g.fillRect(0, 0, 128, 128); g.globalCompositeOperation = 'multiply'; g.drawImage(ac, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ffe6a6'; for (let r = 0; r < 8; r++) for (let q = 0; q < 6; q++) { g.beginPath(); g.ellipse(q * 21 + (r % 2) * 10 + 5, r * 16 + 6, 2.2, 3.4, 0, 0, 6.28); g.fill(); } }); return physical({ clean: texOf(c, [2, 1]) }, 0xffffff, texOf(hc, [2, 1], false), 2, 0xe8475f); })();
   const leafGeo = new THREE.ConeGeometry(.9, .32, 7);
   function strawberry(par, x, y, z, s = 1) {
     const b = new THREE.Group(); b.position.set(x, y, z); b.scale.setScalar(s); par.add(b);

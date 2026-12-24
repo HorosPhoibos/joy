@@ -35,3 +35,9 @@ Pulau besar terpisah biar halaman utama tetap ringan. Joy kecil jalan-jalan bare
 - Jalan pakai pencarian jalur, jadi nggak nembus pohon/rumah; kamera naik sendiri kalau ketutupan.
 - Simpanan: `joy_pulau` (+ `_bak`). Ikut `joy_style` (rajut/blok) dan `joy_wear`.
 - Dibangun dari scratchpad: `pshell.html` + `pulau.js`, boneka & tekstur diambil dari `index.html`. Tes: `pulau/?tes&jam=19`.
+
+## Halaman ulang tahun (`ultah/`)
+
+Tiap 24 Desember, situs utama otomatis membuka halaman kue sampai lilinnya ditiup. Bisa juga dibuka langsung lewat `/ultah/`.
+Lagu: "Good Morning to All (Happy Birthday to You)", U.S. Marine Corps Band, domain publik, dari https://archive.org/details/GoodMorningToAllhappyBirthdayToYou
+Mikrofon hanya dibaca kerasnya di perangkat, tidak direkam dan tidak dikirim.

@@ -10,6 +10,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,500;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+/* 24 Desember: pertama kali dibuka, langsung ke halaman kue. Sesudah lilinnya ditiup, situs dibuka seperti biasa. */
+(function () { try { var d = new Date(), q = new URLSearchParams(location.search);
+  if (d.getMonth() === 11 && d.getDate() === 24 && !q.has('dari') && !location.hash && localStorage.getItem('joy_ultah') !== String(d.getFullYear())) location.replace('ultah/');
+} catch (e) {} })();
+</script>
 <style>
 :root{
   --ink:#4b2632; --soft:#7d5b64; --berry:#e8475f; --berry2:#c9344c; --pink:#ff8fab; --cream:#fffaf3; --felt:#fff4ea;
@@ -199,6 +205,7 @@ footer .lmute{color:#fff;opacity:.85}
 .mode span{font-size:34px}.mode b{font-family:'Fredoka';font-size:17px;color:var(--berry)}.mode small{font-size:12px;color:var(--soft)}
 .mode:active{transform:translateY(2px)}
 .lnote{margin-top:12px;font-size:12.5px;color:var(--soft)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -245,7 +252,7 @@ footer .lmute{color:#fff;opacity:.85}
       <div class="cap">
         <div class="kicker">🍓 <span id="visit"></span></div>
         <p class="lead today"><b>Pesan hari ini:</b> <span id="daily"></span></p>
-        <div class="acts"><button class="act" id="affBtn">🍓 kasih semangat</button><button class="act" data-sheet="chat">💬 ngobrol</button><button class="act" data-sheet="lemari">👗 lemari</button><a class="act" href="pulau/">🏝️ ke pulau</a></div>
+        <div class="acts"><button class="act" id="affBtn">🍓 kasih semangat</button><button class="act" data-sheet="chat">💬 ngobrol</button><button class="act" data-sheet="lemari">👗 lemari</button><a class="act" href="pulau/">🏝️ ke pulau</a><a class="act" href="ultah/" id="kueBtn" hidden>🎂 kue ulang tahun</a></div>
         <div class="moods" id="moods"><span>hari ini aku lagi…</span><button data-m="capek">😮‍💨</button><button data-m="kangen">🥺</button><button data-m="sedih">😢</button><button data-m="kesel">😤</button><button data-m="senang">😊</button></div>
         <div class="hint">geser ke atas pelan-pelan ↑ ada 13 pulau</div>
       </div>
@@ -620,6 +627,7 @@ else if (H < 15) greet = 'Selamat siang, Joy. Jangan lupa minum.';
 else if (H < 18) greet = 'Selamat sore, Joy. Hari ini berat nggak?';
 else greet = 'Selamat malam, Joy. Kamu udah berjuang seharian 🌙';
 $('#greet').textContent = greet;
+$('#kueBtn').hidden = !(isDec && D >= 24);
 if (isBday) { $('#banner').textContent = '🎂 Selamat ulang tahun ke-' + (now.getFullYear() - BORN) + ', Joy!'; $('#banner').classList.add('on'); setTimeout(() => rain(['🎂', '🍓', '🎉', '💗'], 40), 600); }
 else if (isXmas) { $('#banner').textContent = '🎄 Selamat Natal, Joy!'; $('#banner').classList.add('on'); }
 else if (isDec) { $('#banner').textContent = '🎄 Desember! bulan Natal'; $('#banner').classList.add('on'); }
