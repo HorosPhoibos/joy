@@ -87,6 +87,10 @@ body.act #toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 #fade.on{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%)}
 #flash{position:fixed;inset:0;z-index:11;background:#fff;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+#tiru{position:fixed;z-index:5;right:10px;top:calc(178px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:var(--paper);font-size:21px;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:none}
+#tiru[data-mode=dengar]{background:#fff3b8}#tiru[data-mode=rekam]{background:#e8475f;animation:tiruN .7s infinite alternate}#tiru[data-mode=niru]{background:#ffc2d1}#tiru[data-mode=izin]{opacity:.7}
+@keyframes tiruN{to{transform:scale(1.12)}}@media (prefers-reduced-motion:reduce){#tiru{animation:none!important}}
+#tiruT{position:fixed;z-index:5;right:62px;top:calc(184px + env(safe-area-inset-top));padding:5px 12px;border-radius:14px;background:#fff;border:2.5px solid var(--ink);font:600 14px Fredoka,system-ui;pointer-events:none;opacity:0;transition:opacity .2s}#tiruT.on{opacity:1}
 </style>
 </head>
 <body>
@@ -97,6 +101,7 @@ body.act #toast{bottom:calc(96px + env(safe-area-inset-bottom))}
   <button id="here">Alun-alun</button>
   <button id="snd" class="off" aria-label="Suara">♪</button>
 </div>
+<button id="tiru" aria-label="Joy niruin suaramu" aria-pressed="false">🎤</button><div id="tiruT" role="status"></div>
 <div id="zoom"><button id="zin" aria-label="Dekatkan kamera">+</button><button id="zout" aria-label="Jauhkan kamera">−</button></div>
 <div class="say" id="sayJ"></div><div class="say" id="sayA"></div><div class="tag" id="tagA">si Penyemangat</div>
 <section id="near" aria-live="polite"><div><b id="nearT"></b><small id="nearS"></small></div><button class="go" id="nearGo"></button></section>
@@ -504,6 +509,8 @@ async function init3D() {
     happy.forEach(h => h.visible = k === 'happy'); blushes.forEach(b => b.scale.setScalar(k === 'blush' ? 1.6 : 1));
   }
   setFace('normal');
+  // mulut kebuka waktu Joy niruin suara (lihat suara.js)
+  { const omo = add(sgeo(), yarn(0x6e2331, 'felt'), 0, 0, 0, head, false), lid = add(sgeo(), yarn(0xf08a94, 'felt'), 0, -.45, .35, omo, false); lid.scale.set(.6, .35, .7); place(omo, 0, -.4, 1.0); omo.visible = false; window.JoyMulut = v => { omo.visible = v > .05; mouth.visible = !omo.visible; omo.scale.set(.13 + v * .05, .04 + v * .15, .07); }; }
 
   function makeFrog(par, s = 1) {
     const f = new THREE.Group(); f.scale.setScalar(s); par.add(f);
@@ -838,7 +845,7 @@ async function init3D() {
     shot() { (outl || renderer).render(scene, cam); const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); return c; }, info: () => renderer.info.render };
   const jx = () => joyP.x, jz = () => joyP.z;
   function put(r, x, z, y, yawv) { r.root.position.set(x, y ?? yAt(x, z), z); r.root.rotation.y = yawv; }
-  const trail = [], ray2 = new THREE.Raycaster(), occV = new THREE.Vector3(); let lookJ = 0, cutN = 0, occN = 0, occT = 1, occK = 1; const turnTo = (o, want, k) => { o.yaw += Math.atan2(Math.sin(want - o.yaw), Math.cos(want - o.yaw)) * Math.min(1, k); }; buildNav(); const occl = []; world.traverse(o => { if (o.isMesh && o !== fl && o !== stone && o.parent !== ribbonG && !o.material.transparent) occl.push(o); }); W3.spawn(PL.alun); joyP.yaw = abP.yaw = Math.PI;
+  let tiruYaw = null; const trail = [], ray2 = new THREE.Raycaster(), occV = new THREE.Vector3(); let lookJ = 0, cutN = 0, occN = 0, occT = 1, occK = 1; const turnTo = (o, want, k) => { o.yaw += Math.atan2(Math.sin(want - o.yaw), Math.cos(want - o.yaw)) * Math.min(1, k); }; buildNav(); const occl = []; world.traverse(o => { if (o.isMesh && o !== fl && o !== stone && o.parent !== ribbonG && !o.material.transparent) occl.push(o); }); W3.spawn(PL.alun); joyP.yaw = abP.yaw = Math.PI;
   let last = performance.now(), T = 0, phJ = 0, phA = 0, stepT = 0, first = true, slowA = 0, slowN = 0, envT = 0, nearId = null;
   function frame(now) {
     requestAnimationFrame(frame); if (LOW && now - last < 30) return; const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; T += dt;
@@ -877,6 +884,12 @@ async function init3D() {
       let best = null, bd = 9; PLACES.forEach(p => { const dd = Math.hypot(joyP.x - p.x, joyP.z - p.z); if (dd < bd) { bd = dd; best = p; } });
       const id = best?.id || null; if (id !== nearId) { nearId = id; if (best) { const acts = ACTS.filter(a => a.p === id); $('#nearT').textContent = best.i + ' ' + best.n; $('#nearS').textContent = acts.map(a => a.n).join(' · '); $('#nearGo').textContent = acts[0].href ? 'Buka' : acts[0].n.split(' ')[0]; $('#nearGo').onclick = () => acts.length > 1 ? openS('actS') : goDo(acts[0].id); if (acts.length === 1) $('#nearGo').textContent = acts[0].i + ' Ayo'; else $('#nearGo').textContent = '🫶 Pilih'; $('#here').textContent = best.n; if (!S.seen.includes(id)) { S.seen.push(id); save(); } } $('#near').classList.toggle('on', !!best && started); }
       tpv.set(joyP.x + Math.sin(yaw) * 24 * dist, yAt(joyP.x, joyP.z) + 17 * dist, joyP.z + Math.cos(yaw) * 24 * dist); tlv.set(joyP.x, yAt(joyP.x, joyP.z) + 2.4, joyP.z);
+      // lagi niruin suara: kamera turun mendekat, cari sisi yang nggak ketutup benda, biar mukanya kelihatan
+      if (window.JoyDengar && !joyP.moving && !joyP.path) { const y0 = yAt(joyP.x, joyP.z);
+        if (tiruYaw === null) { tiruYaw = yaw; for (const o of [0, .45, -.45, .9, -.9, 1.4, -1.4, 2, -2, 2.6, -2.6, 3.14]) { const a = yaw + o, dx = Math.sin(a), dz = Math.cos(a); let clear = yAt(joyP.x + dx * 13, joyP.z + dz * 13) < y0 + 3;
+          for (const k of [-1.2, -.8, -.4, 0, .4, .8, 1.2]) { if (!clear) break; ray2.set(occV.set(joyP.x + dz * k + dx * 1.6, y0 + 3.3, joyP.z - dx * k + dz * 1.6), tlv.set(dx * 13, 2, dz * 13).normalize()); ray2.far = 13; if (ray2.intersectObjects(occl, false).length) clear = false; } if (clear) { tiruYaw = a; break; } } }
+        tpv.set(joyP.x + Math.sin(tiruYaw) * 14, y0 + 5.6, joyP.z + Math.cos(tiruYaw) * 14); tlv.set(joyP.x, y0 + 2.4, joyP.z);
+      } else tiruYaw = null;
     } else {
       A.t += dt; const id = A.id, p = PL[ACM[id].p], t = A.t, py = yAt(p.x, p.z);
       lineT -= dt; const alone = S.solo && id !== 'duduk'; if (alone && lineT < 0) { say('J', pick(SOLO[id] || SOLO_G), 3.5); lineT = 6; } if (lineT < 0) { const L = LINES[id] || [[pick(CHEER), 'hehe']]; const pr2 = L[lineI % L.length]; say('A', lineI >= L.length ? pick(CHEER) : pr2[0], 4); { const A0 = A; setTimeout(() => cur && A === A0 && say('J', pr2[1], 3), 1700); } lineI++; lineT = 6.5; }
@@ -913,6 +926,7 @@ async function init3D() {
     const k2 = first || CALM || cutN > 0 ? 1 : 1 - Math.exp(-dt * 2.6); first = false; if (cutN > 0) cutN--; cp.lerp(tpv.lengthSq() ? tpv.clone().sub(tlv).multiplyScalar(1).add(tlv) : tpv, k2); cl.lerp(tlv, k2); cam.position.copy(cp); if (cam.position.y < yAt(cam.position.x, cam.position.z) + 1.5) cam.position.y = yAt(cam.position.x, cam.position.z) + 1.5; cam.lookAt(cl);
     if (SHADOW) { sun.position.set(cl.x + 14, cl.y + 26, cl.z + 12); sun.target.position.copy(cl); }
     for (let i = tw.length - 1; i >= 0; i--) { const w = tw[i]; w.t += dt; const k = Math.min(1, w.t / w.d); w.f(k); if (k >= 1) { tw.splice(i, 1); if (w.o) w.o.userData.tw = 0; } }
+    if (window.JoyDengar && !cur && !joyP.moving && !joyP.path) { turnTo(joyP, Math.atan2(cam.position.x - joyP.x, cam.position.z - joyP.z), dt * 5); joy.rotation.y = joyP.yaw; }
     joy.rotation.y += fxJ.spin; joy.position.y += fxJ.hop; ab.root.rotation.y += fxA.spin; ab.root.position.y += fxA.hop;
     (outl || renderer).render(scene, cam);
     // gelembung & label
@@ -928,13 +942,22 @@ async function init3D() {
 }
 
 /* ======== mulai ======== */
-function start(snd) { started = true; $('#zoom').style.display = 'flex'; $('#intro').classList.add('out'); setTimeout(() => $('#intro').remove(), 700); if (snd) sound(true); setTimeout(() => { if (S.solo) { say('J', 'keliling sendiri dulu ah 🍓', 3.5); setTimeout(() => S.solo && !cur && toast('si Penyemangat nunggu di bangku Pohon Raksasa. Ketuk dia kalau mau jalan berdua', 5000), 4200); } else { say('A', 'Selamat datang di pulaumu, Joy. Mau ke mana dulu?', 4.5); setTimeout(() => say('J', 'jalan-jalan bang! 🍓', 3), 2000); } }, 900); if (!S.seen.length) setTimeout(() => toast('Ketuk tanah buat jalan. Geser buat muter, tombol + − buat zoom.', 4500), 9800);
+function start(snd) { started = true; $('#zoom').style.display = 'flex'; $('#tiru').style.display = 'block'; $('#intro').classList.add('out'); setTimeout(() => $('#intro').remove(), 700); if (snd) sound(true); setTimeout(() => { if (S.solo) { say('J', 'keliling sendiri dulu ah 🍓', 3.5); setTimeout(() => S.solo && !cur && toast('si Penyemangat nunggu di bangku Pohon Raksasa. Ketuk dia kalau mau jalan berdua', 5000), 4200); } else { say('A', 'Selamat datang di pulaumu, Joy. Mau ke mana dulu?', 4.5); setTimeout(() => say('J', 'jalan-jalan bang! 🍓', 3), 2000); } }, 900); if (!S.seen.length) setTimeout(() => toast('Ketuk tanah buat jalan. Geser buat muter, tombol + − buat zoom.', 4500), 9800);
   { const d0 = new Date(); if (d0.getMonth() === 11 && d0.getDate() === 24) setTimeout(() => { toast('🎂 Selamat ulang tahun ke-' + (d0.getFullYear() - 2005) + ', Joy!', 6000); }, 1500); } }
 $('#start').onclick = () => start(true); $('#startMute').onclick = () => start(false);
 init3D().then(() => { $('#start').disabled = $('#startMute').disabled = false; $('#start').textContent = 'Masuk ke pulau'; })
   .catch(e => { console.error(e); $('#start').replaceWith(Object.assign(document.createElement('a'), { className: 'go', href: '../', textContent: 'Kembali ke dunia Joy' })); $('#startMute').remove(); $('#intro p').textContent = 'Pulaunya nggak bisa dibuka. Butuh internet dan browser yang bisa 3D. Coba muat ulang, atau buka di HP lain.'; });
 if (TES) window.G = { S, joyP, abP, PLACES, ACTS, goDo, startAct, endAct, travel, openS, closeS, get cur() { return cur; }, eggs: () => W3.eggT, hitEgg: (id) => W3.hitEgg(id), setSolo, OBST, blocked, walkTo, get W3() { return W3; }, walkable, H };
 
+
+/* ======== Joy niruin suara (tombol 🎤) ======== */
+import('../suara.js').then(({ pasangTiru }) => {
+  const TX = { izin: 'Izinin mikrofonnya ya', dengar: 'Ngomong aja…', rekam: 'Lagi dengerin…', niru: 'Lagi niruin!' }; let kenal = false;
+  const T = pasangTiru({ btn: $('#tiru'), pesan: toast, mulut: v => window.JoyMulut && window.JoyMulut(v),
+    senyap() { const was = sOn; if (was) sound(false); return () => { if (was) sound(true); }; },
+    status(m) { $('#tiruT').textContent = TX[m] || ''; $('#tiruT').classList.toggle('on', !!m); window.JoyDengar = !!m; if (m === 'dengar' && !kenal) { kenal = true; toast('Ngomong apa aja, nanti Joy kecil tiruin. Suaramu nggak disimpan atau dikirim.'); } } });
+  $('#snd').addEventListener('click', () => T.stop(false), true); // nyalain musik = mikrofon mati
+}).catch(e => { console.warn(e); $('#tiru').style.display = 'none'; });
 </script>
 </body>
 </html>
